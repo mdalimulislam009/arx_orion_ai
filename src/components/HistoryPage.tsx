@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {memo, useMemo, useState} from 'react';
 import {compareIssueDesc} from '../lib/wingoEngine';
 import type {
   BacktestStats,
@@ -27,7 +27,7 @@ interface HistoryRow {
   status: 'waiting' | 'jackpot' | 'win' | 'loss';
 }
 
-export function HistoryPage({records, backtest, liveEntries}: HistoryPageProps) {
+export const HistoryPage = memo(function HistoryPage({records, backtest, liveEntries}: HistoryPageProps) {
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [page, setPage] = useState(1);
   const pageSize = 20;
@@ -275,4 +275,4 @@ export function HistoryPage({records, backtest, liveEntries}: HistoryPageProps) 
       </section>
     </div>
   );
-}
+});

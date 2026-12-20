@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {memo, useState} from 'react';
 import {deriveColor} from '../lib/wingoEngine';
 import type {DrawColor} from '../types/wingo';
 
@@ -43,7 +43,7 @@ function getOrbColorClass(color: DrawColor): string {
   }
 }
 
-export function NumberOrb({digit, color, size = 'md', title}: NumberOrbProps) {
+export const NumberOrb = memo(function NumberOrb({digit, color, size = 'md', title}: NumberOrbProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const safeDigit = Math.min(9, Math.max(0, Math.round(digit)));
   const imgSrc = BALL_IMGS[safeDigit];
@@ -53,12 +53,13 @@ export function NumberOrb({digit, color, size = 'md', title}: NumberOrbProps) {
     return (
       <span
         title={title ?? `Number ${safeDigit}`}
-        className={`relative inline-flex items-center justify-center rounded-full shrink-0 select-none drop-shadow-[0_6px_14px_rgba(0,0,0,0.55)] ${SIZE_CLASSES[size]}`}>
+        className={`relative inline-flex items-center justify-center rounded-full shrink-0 select-none ${SIZE_CLASSES[size]}`}>
         <img
           src={imgSrc}
           alt={`Number ${safeDigit}`}
           referrerPolicy="no-referrer"
           loading="lazy"
+          decoding="async"
           draggable={false}
           onError={() => setFailedSrc(imgSrc)}
           className="h-full w-full object-contain rounded-full"
@@ -74,4 +75,4 @@ export function NumberOrb({digit, color, size = 'md', title}: NumberOrbProps) {
       <span className="relative z-10">{safeDigit}</span>
     </span>
   );
-}
+});

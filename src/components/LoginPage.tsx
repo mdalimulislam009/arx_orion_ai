@@ -17,6 +17,8 @@ interface LoginPageProps {
 }
 
 const OWNER_TELEGRAM_URL = 'https://t.me/TOP_OWNER_ABIR_VAI';
+const BRAND_LOGO_URL = 'https://i.ibb.co.com/MygXnkkh/file-000000000fbc8208b723c2450ce95058.png';
+const FALLBACK_LOGO_URL = '/src/assets/images/brand_emblem_abstract_1797745065368.jpg';
 
 const INCLUDED_FEATURES = [
   '2-second live sync across WinGo 30s & 1m cycles',
@@ -109,19 +111,15 @@ export function LoginPage({onSuccess}: LoginPageProps) {
         {/* Left Paid Edition Showcase */}
         <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
           <div className="inline-flex items-center gap-4">
-            {!emblemFailed ? (
+            <div className="h-14 w-14 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#2EE6B8] via-[#0B1718] to-[#FF3B5C] shadow-[0_12px_32px_rgba(46,230,184,0.28),0_6px_20px_rgba(255,59,92,0.22)] shrink-0 overflow-hidden">
               <img
-                src="/src/assets/images/brand_emblem_abstract_1797745065368.jpg"
-                alt="ARX Orion emblem"
+                src={emblemFailed ? FALLBACK_LOGO_URL : BRAND_LOGO_URL}
+                alt="ARX Orion Logo"
                 referrerPolicy="no-referrer"
                 onError={() => setEmblemFailed(true)}
-                className="h-14 w-14 rounded-2xl object-cover border border-[#2EE6B8]/45 shadow-[0_12px_32px_rgba(46,230,184,0.28),0_6px_20px_rgba(255,59,92,0.22)]"
+                className="h-full w-full rounded-[14px] object-cover bg-[#05090B]"
               />
-            ) : (
-              <div className="h-14 w-14 rounded-2xl orb-3d orb-gold text-xl font-bold">
-                <span className="relative z-10">A</span>
-              </div>
-            )}
+            </div>
             <div className="text-left">
               <div className="text-xl sm:text-2xl text-gold-gradient amon-display">
                 ARX ORION WINGO AI
@@ -188,10 +186,22 @@ export function LoginPage({onSuccess}: LoginPageProps) {
             <div className="h-[3px] w-full bg-gradient-to-r from-[#2EE6B8] via-[#99FFE4] to-[#FF3B5C]" />
 
             <div className="p-7 sm:p-9">
-              {/* Centered Premium Lock Header */}
+              {/* Centered Premium Brand Logo Header */}
               <div className="flex flex-col items-center text-center">
-                <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#2EE6B8]/25 via-[#081213]/80 to-[#FF3B5C]/25 border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_12px_30px_-8px_rgba(46,230,184,0.35)] flex items-center justify-center mb-4">
-                  <Lock className="h-6 w-6 text-[#99FFE4]" />
+                <div className="h-16 w-16 rounded-2xl p-[2px] bg-gradient-to-br from-[#2EE6B8] via-[#99FFE4]/60 to-[#FF3B5C] shadow-[0_12px_34px_-8px_rgba(46,230,184,0.45),0_8px_24px_-8px_rgba(255,59,92,0.38)] flex items-center justify-center mb-4 overflow-hidden">
+                  {!emblemFailed ? (
+                    <img
+                      src={BRAND_LOGO_URL}
+                      alt="ARX Orion AI"
+                      referrerPolicy="no-referrer"
+                      onError={() => setEmblemFailed(true)}
+                      className="h-full w-full rounded-[14px] object-cover bg-[#05090B]"
+                    />
+                  ) : (
+                    <div className="h-full w-full rounded-[14px] bg-[#081213] flex items-center justify-center">
+                      <Lock className="h-6 w-6 text-[#99FFE4]" />
+                    </div>
+                  )}
                 </div>
 
                 <h2 className="text-2xl sm:text-[26px] text-gold-gradient amon-display leading-tight">

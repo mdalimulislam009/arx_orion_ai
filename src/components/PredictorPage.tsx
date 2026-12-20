@@ -1,5 +1,5 @@
 import {AlertTriangle, ArrowRight, History, RotateCcw} from 'lucide-react';
-import {useMemo, useState} from 'react';
+import {memo, useMemo, useState} from 'react';
 import {computeDigitStats, getColorLabel} from '../lib/wingoEngine';
 import type {
   BacktestStats,
@@ -39,6 +39,8 @@ interface PredictorPageProps {
 }
 
 const HERO_GLASS_BG = '/src/assets/images/mint_red_glass_hero_1797748107049.jpg';
+const BRAND_LOGO_URL = 'https://i.ibb.co.com/MygXnkkh/file-000000000fbc8208b723c2450ce95058.png';
+const BRAND_FALLBACK_URL = '/src/assets/images/arx_dragon_crest_1797754830026.jpg';
 const CURRENCIES: LevelConfig['currency'][] = ['৳', '₹', '$', 'USDT'];
 
 function colorTextClass(color: DrawColor): string {
@@ -53,7 +55,7 @@ function colorTextClass(color: DrawColor): string {
   }
 }
 
-export function PredictorPage({
+export const PredictorPage = memo(function PredictorPage({
   mode,
   records,
   prediction,
@@ -78,6 +80,7 @@ export function PredictorPage({
   onGoToHistory,
 }: PredictorPageProps) {
   const [hoveredDigit, setHoveredDigit] = useState<number | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   const analysisSlice = useMemo(
     () => records.slice(0, Math.min(horizon, records.length)),
@@ -199,13 +202,25 @@ export function PredictorPage({
         <div className="relative z-10">
           {/* Header Row */}
           <div className="px-5 sm:px-7 py-4 border-b border-white/[0.1] flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <h1 className="text-base sm:text-lg text-gold-gradient amon-display whitespace-nowrap">
-                Live Predictor · {mode.toUpperCase()}
-              </h1>
-              <span className="text-xs font-mono text-slate-300/80 tabular-nums whitespace-nowrap">
-                Period #{prediction?.nextIssue ?? '—'}
-              </span>
+            <div className="flex items-center gap-3">
+              <div className="relative h-9 w-9 rounded-xl p-[1.5px] bg-gradient-to-br from-[#2EE6B8] via-[#B8FFF0]/70 to-[#FF3B5C] shadow-[0_0_16px_rgba(46,230,184,0.3)] shrink-0">
+                <img
+                  src={logoFailed ? BRAND_FALLBACK_URL : BRAND_LOGO_URL}
+                  alt="ARX ORION AI Logo"
+                  referrerPolicy="no-referrer"
+                  decoding="async"
+                  onError={() => setLogoFailed(true)}
+                  className="h-full w-full rounded-[10px] object-cover bg-[#050A0E]"
+                />
+              </div>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                <h1 className="text-base sm:text-lg text-gold-gradient amon-display whitespace-nowrap">
+                  Live Predictor · {mode.toUpperCase()}
+                </h1>
+                <span className="text-xs font-mono text-slate-300/80 tabular-nums whitespace-nowrap">
+                  Period #{prediction?.nextIssue ?? '—'}
+                </span>
+              </div>
             </div>
 
             <div className="inline-flex items-center p-1 rounded-xl bg-black/45 border border-white/[0.1]">
@@ -225,11 +240,11 @@ export function PredictorPage({
             </div>
           </div>
 
-          {/* Precision Countdown Progress Line */}
-          <div className="h-[3px] w-full bg-white/[0.08]">
+          {/* Precision Countdown Progress Line (GPU scaleX — zero layout reflow) */}
+          <div className="h-[3px] w-full bg-white/[0.08] overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#2EE6B8] via-[#B8FFF0] to-[#FF3B5C] transition-all duration-500 ease-linear"
-              style={{width: `${progressPct}%`}}
+              className="h-full w-full origin-left bg-gradient-to-r from-[#2EE6B8] via-[#B8FFF0] to-[#FF3B5C] transition-transform duration-500 ease-linear will-change-transform"
+              style={{transform: `scaleX(${progressPct / 100})`}}
             />
           </div>
 
@@ -259,12 +274,12 @@ export function PredictorPage({
                 <div className="mt-4 max-w-xs mx-auto lg:mx-0">
                   <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${
+                      className={`h-full w-full origin-left rounded-full transition-transform duration-500 will-change-transform ${
                         isBigSignal
                           ? 'bg-gradient-to-r from-[#FF3B5C] to-[#FF9EB0]'
                           : 'bg-gradient-to-r from-[#00B894] to-[#7DF5D6]'
                       }`}
-                      style={{width: `${prediction?.sizeProbability ?? 0}%`}}
+                      style={{transform: `scaleX(${(prediction?.sizeProbability ?? 0) / 100})`}}
                     />
                   </div>
                 </div>
@@ -792,5 +807,5 @@ export function PredictorPage({
       </section>
     </div>
   );
-}
+});
 

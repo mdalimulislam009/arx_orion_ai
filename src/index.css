@@ -14,13 +14,20 @@
     color: #F4F9F8;
     font-family: var(--font-sans);
     overflow-x: hidden;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeSpeed;
   }
 
   button,
+  a,
   input,
   select,
   textarea {
     font-family: inherit;
+    touch-action: manipulation;
   }
 
   * {
@@ -47,7 +54,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Mint + Crimson Red 3D Atmospheric Canvas */
+/* Mint + Crimson Red 3D Atmospheric Canvas (GPU-friendly, zero fixed-bg scroll lag) */
 .arx-ambient-canvas {
   background-color: #05090B;
   background-image:
@@ -55,47 +62,61 @@
     radial-gradient(ellipse 60% 52% at 90% 16%, rgba(255, 59, 92, 0.18), transparent 62%),
     radial-gradient(ellipse 58% 46% at 50% 98%, rgba(46, 230, 184, 0.12), transparent 64%),
     radial-gradient(ellipse 46% 38% at 22% 82%, rgba(225, 29, 72, 0.13), transparent 60%);
-  background-attachment: fixed;
 }
 
-/* Frosted 3D Glass Surfaces */
+.arx-ambient-fixed {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #05090B;
+  background-image:
+    radial-gradient(ellipse 66% 48% at 12% 10%, rgba(46, 230, 184, 0.17), transparent 62%),
+    radial-gradient(ellipse 60% 52% at 90% 16%, rgba(255, 59, 92, 0.18), transparent 62%),
+    radial-gradient(ellipse 58% 46% at 50% 98%, rgba(46, 230, 184, 0.12), transparent 64%),
+    radial-gradient(ellipse 46% 38% at 22% 82%, rgba(225, 29, 72, 0.13), transparent 60%);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+/* Frosted 3D Glass Surfaces (tuned blur radii for locked 120–185Hz mobile compositing) */
 .glass-panel {
   background: linear-gradient(
     145deg,
-    rgba(16, 28, 30, 0.72) 0%,
-    rgba(12, 16, 20, 0.68) 65%,
-    rgba(28, 12, 18, 0.66) 100%
+    rgba(16, 28, 30, 0.78) 0%,
+    rgba(12, 16, 20, 0.74) 65%,
+    rgba(28, 12, 18, 0.72) 100%
   );
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-top-color: rgba(153, 255, 228, 0.28);
   border-right-color: rgba(255, 59, 92, 0.18);
   box-shadow:
     inset 0 1px 0 rgba(153, 255, 228, 0.15),
     inset 0 -1px 0 rgba(255, 59, 92, 0.12),
-    0 20px 50px -18px rgba(0, 0, 0, 0.72);
+    0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  contain: layout style;
 }
 
 .glass-panel-gold {
   background: linear-gradient(
     138deg,
-    rgba(10, 42, 36, 0.78) 0%,
-    rgba(12, 16, 22, 0.74) 50%,
-    rgba(48, 12, 22, 0.76) 100%
+    rgba(10, 42, 36, 0.82) 0%,
+    rgba(12, 16, 22, 0.78) 50%,
+    rgba(48, 12, 22, 0.8) 100%
   );
-  backdrop-filter: blur(26px) saturate(155%);
-  -webkit-backdrop-filter: blur(26px) saturate(155%);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid rgba(46, 230, 184, 0.32);
   border-top-color: rgba(153, 255, 228, 0.56);
   border-right-color: rgba(255, 59, 92, 0.42);
   border-bottom-color: rgba(255, 59, 92, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(153, 255, 228, 0.28),
-    inset 0 -1px 0 rgba(255, 59, 92, 0.22),
-    0 26px 65px -20px rgba(0, 0, 0, 0.8),
-    -12px -12px 38px -18px rgba(46, 230, 184, 0.2),
-    14px 14px 38px -18px rgba(255, 59, 92, 0.22);
+    inset 0 1px 0 rgba(153, 255, 228, 0.26),
+    inset 0 -1px 0 rgba(255, 59, 92, 0.2),
+    0 22px 50px -20px rgba(0, 0, 0, 0.78);
+  contain: layout style;
 }
 
 .glass-sub {
@@ -113,31 +134,28 @@
 .glass-dock {
   background: linear-gradient(
     135deg,
-    rgba(10, 28, 26, 0.88) 0%,
-    rgba(12, 16, 22, 0.92) 50%,
-    rgba(36, 12, 20, 0.9) 100%
+    rgba(10, 28, 26, 0.92) 0%,
+    rgba(12, 16, 22, 0.95) 50%,
+    rgba(36, 12, 20, 0.93) 100%
   );
-  backdrop-filter: blur(28px) saturate(165%);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
   border: 1px solid rgba(46, 230, 184, 0.25);
   border-top-color: rgba(153, 255, 228, 0.42);
   border-right-color: rgba(255, 59, 92, 0.35);
   box-shadow:
     inset 0 1px 0 rgba(153, 255, 228, 0.22),
-    0 22px 54px -10px rgba(0, 0, 0, 0.88),
-    -8px 0 32px -12px rgba(46, 230, 184, 0.22),
-    8px 0 32px -12px rgba(255, 59, 92, 0.22);
+    0 18px 42px -10px rgba(0, 0, 0, 0.85);
+  transform: translate3d(0, 0, 0);
 }
 
 .glass-lift {
-  transition:
-    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
 .glass-lift:hover {
-  transform: translateY(-2px);
+  transform: translate3d(0, -2px, 0);
 }
 
 /* Glossy 3D Spherical WinGo Number Orbs (fallback if PNG unavailable) */
@@ -233,13 +251,17 @@
   color: #05110f;
   font-weight: 700;
   box-shadow:
-    -6px 8px 26px -10px rgba(46, 230, 184, 0.65),
-    6px 8px 26px -10px rgba(255, 59, 92, 0.6);
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease;
+    -4px 6px 20px -10px rgba(46, 230, 184, 0.6),
+    4px 6px 20px -10px rgba(255, 59, 92, 0.55);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), opacity 120ms ease;
 }
 
 .btn-mint-red:hover {
-  filter: brightness(1.1);
+  opacity: 0.94;
+}
+
+.btn-mint-red:active {
+  transform: scale3d(0.97, 0.97, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -274,30 +296,29 @@
   position: relative;
   background: linear-gradient(
     140deg,
-    rgba(8, 36, 31, 0.84) 0%,
-    rgba(9, 13, 18, 0.88) 52%,
-    rgba(42, 10, 19, 0.84) 100%
+    rgba(8, 36, 31, 0.88) 0%,
+    rgba(9, 13, 18, 0.91) 52%,
+    rgba(42, 10, 19, 0.88) 100%
   );
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
   border: 1px solid rgba(46, 230, 184, 0.34);
   border-top-color: rgba(194, 255, 240, 0.58);
   border-right-color: rgba(255, 59, 92, 0.44);
   border-bottom-color: rgba(255, 59, 92, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(194, 255, 240, 0.28),
-    inset 0 -1px 0 rgba(255, 59, 92, 0.22),
-    0 30px 75px -24px rgba(0, 0, 0, 0.88),
-    -16px -14px 48px -24px rgba(46, 230, 184, 0.26),
-    18px 16px 48px -24px rgba(255, 59, 92, 0.28);
+    inset 0 1px 0 rgba(194, 255, 240, 0.26),
+    inset 0 -1px 0 rgba(255, 59, 92, 0.2),
+    0 24px 54px -22px rgba(0, 0, 0, 0.85);
+  contain: layout style;
 }
 
 .signal-glow-mint {
-  filter: drop-shadow(0 6px 26px rgba(46, 230, 184, 0.34));
+  text-shadow: 0 4px 22px rgba(46, 230, 184, 0.35);
 }
 
 .signal-glow-red {
-  filter: drop-shadow(0 6px 26px rgba(255, 59, 92, 0.36));
+  text-shadow: 0 4px 22px rgba(255, 59, 92, 0.38);
 }
 
 .ball-pedestal-mint {
@@ -360,41 +381,26 @@
   background: linear-gradient(135deg, #99ffe4 0%, #2ee6b8 50%, #ff5c77 100%);
 }
 
-/* Dragon Armor 3D Glass Overlay (Game Iframe) */
-@keyframes dragonAuraPulse {
-  0%, 100% {
-    box-shadow:
-      inset 0 1px 0 rgba(194, 255, 240, 0.34),
-      inset 0 -1px 0 rgba(255, 59, 92, 0.28),
-      0 24px 60px -12px rgba(0, 0, 0, 0.92),
-      -10px -8px 34px -12px rgba(46, 230, 184, 0.34),
-      10px 8px 34px -12px rgba(255, 59, 92, 0.36);
-  }
-  50% {
-    box-shadow:
-      inset 0 1px 0 rgba(194, 255, 240, 0.5),
-      inset 0 -1px 0 rgba(255, 59, 92, 0.42),
-      0 26px 68px -10px rgba(0, 0, 0, 0.95),
-      -14px -10px 44px -10px rgba(46, 230, 184, 0.48),
-      14px 10px 44px -10px rgba(255, 59, 92, 0.5);
-  }
-}
-
+/* Dragon Armor 3D Glass Overlay (Compositor-Only — Zero Repaint at 120–185Hz) */
 .dragon-overlay-shell {
   position: relative;
   background: linear-gradient(
     145deg,
-    rgba(6, 24, 22, 0.93) 0%,
+    rgba(6, 24, 22, 0.94) 0%,
     rgba(7, 10, 14, 0.96) 50%,
-    rgba(30, 7, 14, 0.93) 100%
+    rgba(30, 7, 14, 0.94) 100%
   );
-  backdrop-filter: blur(26px) saturate(170%);
-  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
   border: 1px solid rgba(46, 230, 184, 0.46);
   border-top-color: rgba(194, 255, 240, 0.72);
   border-right-color: rgba(255, 59, 92, 0.58);
   border-bottom-color: rgba(255, 59, 92, 0.45);
-  animation: dragonAuraPulse 4.2s ease-in-out infinite;
+  box-shadow:
+    inset 0 1px 0 rgba(194, 255, 240, 0.36),
+    inset 0 -1px 0 rgba(255, 59, 92, 0.3),
+    0 22px 50px -12px rgba(0, 0, 0, 0.9);
+  transform: translate3d(0, 0, 0);
 }
 
 .dragon-scale-pattern {
@@ -409,32 +415,31 @@
   border-radius: 9999px;
   padding: 2px;
   background: linear-gradient(135deg, #99ffe4 0%, #2ee6b8 38%, #ff3b5c 76%, #ffb3c1 100%);
-  box-shadow:
-    -4px 0 18px -4px rgba(46, 230, 184, 0.75),
-    4px 0 18px -4px rgba(255, 59, 92, 0.75);
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.75);
 }
 
 .dragon-orb-dock {
-  background: linear-gradient(135deg, rgba(6, 28, 24, 0.94), rgba(32, 7, 15, 0.94));
-  border: 1.5px solid rgba(46, 230, 184, 0.65);
-  border-right-color: rgba(255, 59, 92, 0.7);
-  animation: dragonAuraPulse 3.6s ease-in-out infinite;
+  background: linear-gradient(135deg, rgba(6, 28, 24, 0.96), rgba(32, 7, 15, 0.96));
+  border: 1.5px solid rgba(46, 230, 184, 0.68);
+  border-right-color: rgba(255, 59, 92, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(194, 255, 240, 0.36),
+    0 12px 28px -8px rgba(0, 0, 0, 0.9);
+  transform: translate3d(0, 0, 0);
 }
 
 .dragon-blade-btn {
   background: linear-gradient(
     145deg,
-    rgba(8, 28, 25, 0.88) 0%,
-    rgba(10, 14, 18, 0.92) 55%,
-    rgba(32, 10, 18, 0.88) 100%
+    rgba(8, 28, 25, 0.9) 0%,
+    rgba(10, 14, 18, 0.94) 55%,
+    rgba(32, 10, 18, 0.9) 100%
   );
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid rgba(46, 230, 184, 0.36);
   border-right-color: rgba(255, 59, 92, 0.36);
   box-shadow:
-    inset 0 1px 0 rgba(194, 255, 240, 0.24),
-    0 12px 28px -10px rgba(0, 0, 0, 0.82);
+    inset 0 1px 0 rgba(194, 255, 240, 0.22),
+    0 8px 20px -10px rgba(0, 0, 0, 0.8);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -446,35 +451,37 @@
   }
 }
 
-/* Sculpted Dragon-Shaped Shield & Sweeping Wing Silhouette */
+/* Sculpted Dragon-Shaped Shield & Sweeping Wing Silhouette (Pure GPU Compositor) */
 @keyframes dragonWingLeft {
   0%, 100% {
-    transform: rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale3d(1, 1, 1);
   }
   50% {
-    transform: rotate(-3.2deg) scale(1.03);
+    transform: translate3d(0, 0, 0) rotate(-3.2deg) scale3d(1.03, 1.03, 1);
   }
 }
 
 @keyframes dragonWingRight {
   0%, 100% {
-    transform: rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) scale3d(-1, 1, 1) rotate(0deg);
   }
   50% {
-    transform: rotate(3.2deg) scale(1.03);
+    transform: translate3d(0, 0, 0) scale3d(-1.03, 1.03, 1) rotate(-3.2deg);
   }
 }
 
 .dragon-wing-left {
   transform-origin: 100% 42%;
   animation: dragonWingLeft 3.8s ease-in-out infinite;
-  filter: drop-shadow(-4px 6px 14px rgba(46, 230, 184, 0.38));
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .dragon-wing-right {
   transform-origin: 0% 42%;
   animation: dragonWingRight 3.8s ease-in-out infinite;
-  filter: drop-shadow(4px 6px 14px rgba(255, 59, 92, 0.42));
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .dragon-shield-border {
@@ -493,7 +500,7 @@
     155deg,
     #99ffe4 0%,
     #2ee6b8 28%,
-    rgba(255, 255, 255, 0.25) 50%,
+    rgba(255, 255, 255, 0.3) 50%,
     #ff3b5c 76%,
     #ffb3c1 100%
   );
@@ -518,45 +525,52 @@
     rgba(6, 9, 13, 0.98) 50%,
     rgba(32, 7, 15, 0.96) 100%
   );
-  backdrop-filter: blur(26px) saturate(170%);
-  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
 }
 
 .dragon-shield-shadow {
-  filter:
-    drop-shadow(0 20px 36px rgba(0, 0, 0, 0.88))
-    drop-shadow(-8px 2px 20px rgba(46, 230, 184, 0.28))
-    drop-shadow(8px 2px 20px rgba(255, 59, 92, 0.3));
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.78));
+  transform: translate3d(0, 0, 0);
 }
 
 .dragon-head-crown {
-  filter:
-    drop-shadow(0 -2px 14px rgba(46, 230, 184, 0.5))
-    drop-shadow(0 6px 18px rgba(255, 59, 92, 0.45));
+  transform: translate3d(-50%, 0, 0);
+}
+
+/* Pause idle animations while dragging for locked 1:1 finger tracking */
+[data-dragging="true"] .dragon-float-hover,
+[data-dragging="true"] .dragon-wing-left,
+[data-dragging="true"] .dragon-wing-right,
+[data-dragging="true"] .dragon-shimmer-sweep,
+[data-dragging="true"] .dragon-ball-live,
+[data-dragging="true"] .dragon-ball-live-delay {
+  animation-play-state: paused !important;
 }
 
 @keyframes miniWinToastIn {
   0% {
     opacity: 0;
-    transform: translate3d(-50%, 14px, 0) scale(0.94);
+    transform: translate3d(-50%, 14px, 0) scale3d(0.94, 0.94, 1);
   }
   100% {
     opacity: 1;
-    transform: translate3d(-50%, 0, 0) scale(1);
+    transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1);
   }
 }
 
 .win-toast-pill {
-  animation: miniWinToastIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: miniWinToastIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
-/* Ultra-Premium Dragon Predictor Animations */
+/* Ultra-Smooth GPU-Only Dragon Animations (Zero Layout / Filter Repaints) */
 @keyframes dragonRuneSpin {
   from {
-    transform: rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg);
   }
   to {
-    transform: rotate(360deg);
+    transform: translate3d(0, 0, 0) rotate(360deg);
   }
 }
 
@@ -565,89 +579,95 @@
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -5px, 0);
+    transform: translate3d(0, -4px, 0);
   }
 }
 
 @keyframes dragonShimmerSweep {
   0% {
-    transform: translateX(-140%) skewX(-22deg);
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
     opacity: 0;
   }
   18% {
-    opacity: 0.32;
+    opacity: 0.28;
   }
   42% {
-    transform: translateX(180%) skewX(-22deg);
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
     opacity: 0;
   }
   100% {
-    transform: translateX(180%) skewX(-22deg);
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
     opacity: 0;
   }
 }
 
 @keyframes dragonSignalPop {
   0% {
-    opacity: 0.25;
-    transform: scale(0.86);
+    opacity: 0.3;
+    transform: scale3d(0.88, 0.88, 1);
   }
   65% {
     opacity: 1;
-    transform: scale(1.06);
+    transform: scale3d(1.05, 1.05, 1);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes dragonBorderShift {
-  0%, 100% {
-    filter: hue-rotate(0deg) brightness(1);
-  }
-  50% {
-    filter: hue-rotate(8deg) brightness(1.16);
+    transform: scale3d(1, 1, 1);
   }
 }
 
 @keyframes dragonOrbGlow {
   0%, 100% {
-    transform: scale(1);
-    opacity: 0.92;
+    transform: scale3d(1, 1, 1);
+    opacity: 0.94;
   }
   50% {
-    transform: scale(1.045);
+    transform: scale3d(1.04, 1.04, 1);
     opacity: 1;
   }
 }
 
 .dragon-rune-spin {
   animation: dragonRuneSpin 9s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .dragon-float-hover {
   animation: dragonFloatHover 4.2s ease-in-out infinite;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .dragon-shimmer-sweep {
   animation: dragonShimmerSweep 4.8s ease-in-out infinite;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .dragon-signal-pop {
-  animation: dragonSignalPop 360ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.dragon-shield-border-live {
-  animation: dragonBorderShift 3.6s ease-in-out infinite;
+  animation: dragonSignalPop 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
 }
 
 .dragon-ball-live {
   animation: dragonOrbGlow 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 .dragon-ball-live-delay {
   animation: dragonOrbGlow 2.8s ease-in-out 0.6s infinite;
+  will-change: transform, opacity;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+.gpu-layer {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -656,9 +676,10 @@
   .dragon-float-hover,
   .dragon-shimmer-sweep,
   .dragon-signal-pop,
-  .dragon-shield-border-live,
   .dragon-ball-live,
-  .dragon-ball-live-delay {
+  .dragon-ball-live-delay,
+  .dragon-wing-left,
+  .dragon-wing-right {
     animation: none;
   }
 }

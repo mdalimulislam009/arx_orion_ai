@@ -37,6 +37,8 @@ import type {
 } from './types/wingo';
 
 const OWNER_TELEGRAM_URL = 'https://t.me/TOP_OWNER_ABIR_VAI';
+const BRAND_LOGO_URL = 'https://i.ibb.co.com/MygXnkkh/file-000000000fbc8208b723c2450ce95058.png';
+const BRAND_FALLBACK_URL = '/src/assets/images/arx_dragon_crest_1797754830026.jpg';
 
 const STORAGE_KEYS = {
   mode: 'arx_orion_mode',
@@ -144,6 +146,7 @@ export default function App() {
     shortPeriod: string;
     status: 'win' | 'jackpot';
   } | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
   const notifiedWinIssuesRef = useRef<Set<string>>(new Set());
   const inFlightRef = useRef<Record<GameMode, boolean>>({'30s': false, '1m': false});
   const syncByModeRef = useRef(syncByMode);
@@ -505,6 +508,12 @@ export default function App() {
     setActiveLevel(1);
   }, []);
 
+  const handleOpenImport = useCallback(() => setImportOpen(true), []);
+  const handleGoToPredictor = useCallback(() => setActiveTab('predictor'), []);
+  const handleGoToOverlay = useCallback(() => setActiveTab('game'), []);
+  const handleGoToHistory = useCallback(() => setActiveTab('history'), []);
+  const handleToggleAutoSync = useCallback(() => setAutoSync((v) => !v), []);
+
   if (!session) {
     return <LoginPage onSuccess={setSession} />;
   }
@@ -518,16 +527,29 @@ export default function App() {
   const isGameTab = activeTab === 'game';
 
   return (
-    <div className="min-h-screen arx-ambient-canvas text-[#F8FAFC] flex flex-col">
+    <div className="relative min-h-screen text-[#F8FAFC] flex flex-col">
+      {/* GPU-pinned ambient gradient backdrop (zero repaint during scroll) */}
+      <div aria-hidden="true" className="arx-ambient-fixed" />
+
       {/* Hide top chrome on Game page so ONLY iframe + overlay + bottom dock remain */}
       {!isGameTab && (
         <>
-          <header className="sticky top-0 z-30 border-b border-white/[0.1] bg-[#05090B]/70 backdrop-blur-2xl">
+          <header className="sticky top-0 z-30 border-b border-white/[0.1] bg-[#05090B]/85 backdrop-blur-md gpu-layer">
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
               <button
                 type="button"
-                onClick={() => setActiveTab('predictor')}
-                className="flex items-baseline gap-2 whitespace-nowrap shrink-0 cursor-pointer">
+                onClick={handleGoToPredictor}
+                className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer">
+                <span className="h-8 w-8 rounded-lg p-[1.5px] bg-gradient-to-br from-[#2EE6B8] to-[#FF3B5C] shrink-0 overflow-hidden">
+                  <img
+                    src={logoFailed ? BRAND_FALLBACK_URL : BRAND_LOGO_URL}
+                    alt="ARX ORION"
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    onError={() => setLogoFailed(true)}
+                    className="h-full w-full rounded-[6px] object-cover bg-[#05090B]"
+                  />
+                </span>
                 <span className="text-base sm:text-lg text-gold-gradient amon-display">
                   ARX ORION WINGO AI
                 </span>
@@ -568,9 +590,9 @@ export default function App() {
             countdown={countdown}
             onForceSync={handleForceSync}
             onLoadDemo={handleLoadDemo}
-            onOpenImport={() => setImportOpen(true)}
+            onOpenImport={handleOpenImport}
             autoSync={autoSync}
-            onToggleAutoSync={() => setAutoSync((v) => !v)}
+            onToggleAutoSync={handleToggleAutoSync}
           />
         </>
       )}
@@ -614,9 +636,9 @@ export default function App() {
                 onResetSession={handleResetSession}
                 onForceSync={handleForceSync}
                 onLoadDemo={handleLoadDemo}
-                onOpenImport={() => setImportOpen(true)}
-                onGoToOverlay={() => setActiveTab('game')}
-                onGoToHistory={() => setActiveTab('history')}
+                onOpenImport={handleOpenImport}
+                onGoToOverlay={handleGoToOverlay}
+                onGoToHistory={handleGoToHistory}
               />
             )}
 
@@ -653,7 +675,9 @@ export default function App() {
           key={winToast.id}
           role="status"
           aria-live="polite"
-          className={`fixed bottom-[78px] left-1/2 z-50 pointer-events-none win-toast-pill px-4 py-1.5 rounded-full backdrop-blur-xl flex items-center gap-2 border shadow-[0_12px_30px_-8px_rgba(0,0,0,0.85)] whitespace-nowrap ${
+          className={`fixed ${
+            isGameTab ? 'bottom-[62px]' : 'bottom-[78px]'
+          } left-1/2 z-50 pointer-events-none win-toast-pill px-4 py-1.5 rounded-full backdrop-blur-xl flex items-center gap-2 border shadow-[0_12px_30px_-8px_rgba(0,0,0,0.85)] whitespace-nowrap ${
             winToast.status === 'jackpot'
               ? 'bg-[#081515]/92 border-[#FF3B5C]/70'
               : 'bg-[#071A16]/92 border-[#2EE6B8]/65'
@@ -670,30 +694,57 @@ export default function App() {
         </div>
       )}
 
-      {/* Floating 3D Glass Bottom Navigation Dock (Exact 3 Separate Pages) */}
-      <nav
-        aria-label="Bottom Page Navigation"
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-[420px]">
-        <div className="glass-dock rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
-          {navItems.map(({id, label, Icon}) => {
-            const active = activeTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                className={`h-12 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'btn-mint-red'
-                    : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
-                }`}>
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Bottom Navigation Dock — flush compact bar on Game tab so betting buttons stay 100% clear */}
+      {isGameTab ? (
+        <nav
+          aria-label="Bottom Page Navigation"
+          style={{paddingBottom: 'env(safe-area-inset-bottom, 0px)'}}
+          className="fixed bottom-0 inset-x-0 z-40 bg-[#05090B]/96 backdrop-blur-md border-t border-white/[0.12] gpu-layer">
+          <div className="max-w-[460px] mx-auto h-[52px] px-2 grid grid-cols-3 gap-1.5 items-center">
+            {navItems.map(({id, label, Icon}) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className={`h-9 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'btn-mint-red'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                  }`}>
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      ) : (
+        <nav
+          aria-label="Bottom Page Navigation"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-[420px]">
+          <div className="glass-dock rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
+            {navItems.map(({id, label, Icon}) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className={`h-12 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'btn-mint-red'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                  }`}>
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       <ImportModal
         isOpen={importOpen}

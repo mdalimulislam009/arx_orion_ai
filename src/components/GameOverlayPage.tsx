@@ -1,10 +1,11 @@
 import {ChevronDown, Eye, EyeOff, Link2, X} from 'lucide-react';
-import {type FormEvent, type PointerEvent, useEffect, useRef, useState} from 'react';
+import {memo, type FormEvent, type PointerEvent, useEffect, useRef, useState} from 'react';
 import {isSafeHttpUrl} from '../lib/wingoApi';
 import type {GameMode, LevelRow, PredictionResult} from '../types/wingo';
 import {NumberOrb} from './NumberOrb';
 
-const DRAGON_CREST_SRC = '/src/assets/images/arx_dragon_crest_1797754830026.jpg';
+const BRAND_LOGO_URL = 'https://i.ibb.co.com/MygXnkkh/file-000000000fbc8208b723c2450ce95058.png';
+const DRAGON_FALLBACK_SRC = '/src/assets/images/arx_dragon_crest_1797754830026.jpg';
 
 interface GameOverlayPageProps {
   isActive: boolean;
@@ -20,10 +21,10 @@ interface GameOverlayPageProps {
   onModeChange: (mode: GameMode) => void;
 }
 
-function DragonCrestIcon({sizeClass}: {sizeClass: string}) {
-  const [imgError, setImgError] = useState(false);
+const DragonCrestIcon = memo(function DragonCrestIcon({sizeClass}: {sizeClass: string}) {
+  const [srcStage, setSrcStage] = useState<'primary' | 'fallback' | 'letter'>('primary');
 
-  if (imgError) {
+  if (srcStage === 'letter') {
     return (
       <span
         className={`${sizeClass} rounded-full bg-gradient-to-br from-[#2EE6B8] via-[#0B1718] to-[#FF3B5C] flex items-center justify-center font-black text-white text-sm`}>
@@ -34,17 +35,20 @@ function DragonCrestIcon({sizeClass}: {sizeClass: string}) {
 
   return (
     <img
-      src={DRAGON_CREST_SRC}
-      alt="ARX Dragon Crest"
+      src={srcStage === 'primary' ? BRAND_LOGO_URL : DRAGON_FALLBACK_SRC}
+      alt="ARX ORION AI"
       referrerPolicy="no-referrer"
+      decoding="async"
       draggable={false}
-      onError={() => setImgError(true)}
+      onError={() =>
+        setSrcStage((prev) => (prev === 'primary' ? 'fallback' : 'letter'))
+      }
       className={`${sizeClass} rounded-full object-cover bg-[#05090B]`}
     />
   );
-}
+});
 
-function DragonWingSvg({side}: {side: 'left' | 'right'}) {
+const DragonWingSvg = memo(function DragonWingSvg({side}: {side: 'left' | 'right'}) {
   const isRight = side === 'right';
   const strokeColor = isRight ? '#FF3B5C' : '#2EE6B8';
   const fillGradId = isRight ? 'wingGradRight' : 'wingGradLeft';
@@ -54,7 +58,7 @@ function DragonWingSvg({side}: {side: 'left' | 'right'}) {
       viewBox="0 0 92 140"
       aria-hidden="true"
       className={`pointer-events-none select-none w-[62px] h-[112px] shrink-0 ${
-        isRight ? 'dragon-wing-right -scale-x-100' : 'dragon-wing-left'
+        isRight ? 'dragon-wing-right' : 'dragon-wing-left'
       }`}>
       <defs>
         <linearGradient id={fillGradId} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -90,9 +94,9 @@ function DragonWingSvg({side}: {side: 'left' | 'right'}) {
       />
     </svg>
   );
-}
+});
 
-function DragonMiniWing({side}: {side: 'left' | 'right'}) {
+const DragonMiniWing = memo(function DragonMiniWing({side}: {side: 'left' | 'right'}) {
   const isRight = side === 'right';
   const strokeColor = isRight ? '#FF3B5C' : '#2EE6B8';
   return (
@@ -100,7 +104,7 @@ function DragonMiniWing({side}: {side: 'left' | 'right'}) {
       viewBox="0 0 42 56"
       aria-hidden="true"
       className={`pointer-events-none select-none w-8 h-11 ${
-        isRight ? 'dragon-wing-right -scale-x-100' : 'dragon-wing-left'
+        isRight ? 'dragon-wing-right' : 'dragon-wing-left'
       }`}>
       <path
         d="M40 26 L26 4 L18 18 L2 12 L16 34 L12 46 L28 38 L40 42 Z"
@@ -112,9 +116,9 @@ function DragonMiniWing({side}: {side: 'left' | 'right'}) {
       />
     </svg>
   );
-}
+});
 
-function DragonHornsSvg() {
+const DragonHornsSvg = memo(function DragonHornsSvg() {
   return (
     <svg
       viewBox="0 0 180 62"
@@ -154,9 +158,9 @@ function DragonHornsSvg() {
       />
     </svg>
   );
-}
+});
 
-function DragonTailSpike() {
+const DragonTailSpike = memo(function DragonTailSpike() {
   return (
     <svg
       viewBox="0 0 64 34"
@@ -178,9 +182,9 @@ function DragonTailSpike() {
       />
     </svg>
   );
-}
+});
 
-export function GameOverlayPage({
+export const GameOverlayPage = memo(function GameOverlayPage({
   isActive,
   mode,
   prediction,
@@ -209,13 +213,24 @@ export function GameOverlayPage({
     startY: number;
     originX: number;
     originY: number;
-  }>({dragging: false, moved: false, startX: 0, startY: 0, originX: 12, originY: 72});
+  }>({dragging: false, moved: false, startX: 0, startY: 0, originX: 28, originY: 64});
 
-  const [pos, setPos] = useState<{x: number; y: number}>({x: 12, y: 72});
+  const [pos, setPos] = useState<{x: number; y: number}>({x: 28, y: 64});
+  const posRef = useRef<{x: number; y: number}>({x: 28, y: 64});
+  const pendingPosRef = useRef<{x: number; y: number} | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     setUrlInput(gameUrl);
   }, [gameUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
 
   const clampPosition = (x: number, y: number): {x: number; y: number} => {
     const overlay = overlayRef.current;
@@ -233,10 +248,15 @@ export function GameOverlayPage({
   useEffect(() => {
     if (!isActive || !showOverlay) return;
     const handleResize = () => {
-      setPos((prev) => clampPosition(prev.x, prev.y));
+      const next = clampPosition(posRef.current.x, posRef.current.y);
+      posRef.current = next;
+      if (overlayRef.current) {
+        overlayRef.current.style.transform = `translate3d(${next.x}px, ${next.y}px, 0)`;
+      }
+      setPos(next);
     };
     handleResize();
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, {passive: true});
     return () => window.removeEventListener('resize', handleResize);
   }, [isActive, showOverlay, minimized]);
 
@@ -244,13 +264,14 @@ export function GameOverlayPage({
     const target = e.target as HTMLElement | null;
     if (target?.closest('button')) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.dataset.dragging = 'true';
     dragState.current = {
       dragging: true,
       moved: false,
       startX: e.clientX,
       startY: e.clientY,
-      originX: pos.x,
-      originY: pos.y,
+      originX: posRef.current.x,
+      originY: posRef.current.y,
     };
   };
 
@@ -261,12 +282,32 @@ export function GameOverlayPage({
     if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
       dragState.current.moved = true;
     }
-    setPos(clampPosition(dragState.current.originX + dx, dragState.current.originY + dy));
+    const next = clampPosition(dragState.current.originX + dx, dragState.current.originY + dy);
+    posRef.current = next;
+    pendingPosRef.current = next;
+    if (rafRef.current === null) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        const p = pendingPosRef.current;
+        if (p && overlayRef.current) {
+          overlayRef.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
+        }
+      });
+    }
   };
 
   const handleDragEnd = (e: PointerEvent<HTMLDivElement>) => {
     if (!dragState.current.dragging) return;
     dragState.current.dragging = false;
+    delete e.currentTarget.dataset.dragging;
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (overlayRef.current) {
+      overlayRef.current.style.transform = `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0)`;
+    }
+    setPos(posRef.current);
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
@@ -306,14 +347,54 @@ export function GameOverlayPage({
     <div
       ref={stageRef}
       aria-hidden={!isActive}
-      className={`fixed inset-0 h-screen w-full overflow-hidden arx-ambient-canvas ${
+      className={`fixed inset-0 h-[100dvh] w-full flex flex-col overflow-hidden arx-ambient-canvas ${
         isActive
           ? 'z-20 opacity-100 visible pointer-events-auto'
           : 'z-0 opacity-0 invisible pointer-events-none'
       }`}>
-      {/* Slightly Smaller Framed Persistent Game Iframe (stays alive in DOM — ZERO reload) */}
-      <div className="h-full w-full pt-14 pb-[84px] px-3 sm:px-6 flex items-stretch justify-center">
-        <div className="w-full max-w-[1160px] h-full rounded-2xl overflow-hidden bg-[#05090B] border border-[#2EE6B8]/30 border-r-[#FF3B5C]/30 shadow-[0_24px_65px_-16px_rgba(0,0,0,0.92),-8px_0_30px_-18px_rgba(46,230,184,0.28),8px_0_30px_-18px_rgba(255,59,92,0.28)]">
+      {/* Slim Top Header Strip (reserved space — never blocks game UI) */}
+      <div className="shrink-0 h-12 px-2.5 sm:px-5 w-full max-w-[1160px] mx-auto flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="dragon-crest-frame inline-flex shrink-0">
+            <DragonCrestIcon sizeClass="h-6 w-6" />
+          </span>
+          <span className="text-xs sm:text-sm text-gold-gradient amon-display whitespace-nowrap truncate">
+            ARX ORION AI
+          </span>
+        </div>
+
+        {isActive && (
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowUrlEditor((v) => !v)}
+              aria-label="Game Link"
+              className="h-8 w-8 rounded-lg dragon-blade-btn flex items-center justify-center text-slate-200 hover:text-[#2EE6B8] transition-colors cursor-pointer">
+              <Link2 className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowOverlay((v) => !v)}
+              className="h-8 px-3 rounded-lg dragon-blade-btn inline-flex items-center gap-1.5 text-[11px] font-bold text-white hover:text-[#2EE6B8] transition-colors cursor-pointer whitespace-nowrap">
+              {showOverlay ? (
+                <>
+                  <EyeOff className="h-3.5 w-3.5 text-[#FF5C77]" />
+                  <span>Hide</span>
+                </>
+              ) : (
+                <>
+                  <Eye className="h-3.5 w-3.5 text-[#2EE6B8]" />
+                  <span>Show</span>
+                </>
+              )}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Middle Flexible Iframe Viewport (stops strictly ABOVE the bottom nav dock so betting buttons are 100% clickable!) */}
+      <div className="flex-1 min-h-0 w-full px-1.5 sm:px-5 pb-1.5 flex items-stretch justify-center">
+        <div className="w-full max-w-[1160px] h-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#05090B] border border-[#2EE6B8]/30 border-r-[#FF3B5C]/30 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.92)]">
           {safeLoadedUrl ? (
             <iframe
               key={`${safeLoadedUrl}-${iframeKey}`}
@@ -328,41 +409,16 @@ export function GameOverlayPage({
         </div>
       </div>
 
+      {/* Reserved Bottom Dock Clearance matching flush h-[52px] nav bar + safe area */}
+      <div
+        aria-hidden="true"
+        className="shrink-0 w-full"
+        style={{height: 'calc(54px + env(safe-area-inset-bottom, 0px))'}}
+      />
+
       {/* Floating Controls & Dragon Predictor only render visually while Game tab is active */}
       {isActive && (
         <>
-          {/* Clean Top Strip: Brand on Left, Link + Show/Hide on Right */}
-          <div className="fixed top-2.5 inset-x-3 sm:inset-x-6 max-w-[1160px] mx-auto z-40 flex items-center justify-between gap-2 pointer-events-none">
-            <span className="text-xs sm:text-sm text-gold-gradient amon-display whitespace-nowrap">
-              ARX ORION AI
-            </span>
-
-            <div className="flex items-center gap-2 pointer-events-auto">
-              <button
-                type="button"
-                onClick={() => setShowUrlEditor((v) => !v)}
-                aria-label="Game Link"
-                className="h-9 w-9 rounded-xl dragon-blade-btn flex items-center justify-center text-slate-200 hover:text-[#2EE6B8] transition-colors cursor-pointer">
-                <Link2 className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowOverlay((v) => !v)}
-                className="h-9 px-3.5 rounded-xl dragon-blade-btn inline-flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#2EE6B8] transition-colors cursor-pointer whitespace-nowrap">
-                {showOverlay ? (
-                  <>
-                    <EyeOff className="h-3.5 w-3.5 text-[#FF5C77]" />
-                    <span>Hide</span>
-                  </>
-                ) : (
-                  <>
-                    <Eye className="h-3.5 w-3.5 text-[#2EE6B8]" />
-                    <span>Show</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
 
           {/* Dragon-Framed URL Input Modal */}
           {showUrlEditor && (
@@ -518,8 +574,8 @@ export function GameOverlayPage({
                         </div>
                       </div>
 
-                      {/* Faceted Metallic Border (Live Breathing) + Obsidian Scale Shield */}
-                      <div className="dragon-shield-border dragon-shield-border-live">
+                      {/* Faceted Metallic Border + Obsidian Scale Shield */}
+                      <div className="dragon-shield-border">
                         <div className="relative dragon-shield-body px-3.5 pt-9 pb-6 space-y-2.5 overflow-hidden">
                           {/* Dragon Scale Texture */}
                           <div
@@ -559,15 +615,15 @@ export function GameOverlayPage({
                                 {String(countdown).padStart(2, '0')}s
                               </span>
                             </div>
-                            {/* Countdown Energy Blade */}
+                            {/* Countdown Energy Blade (Pure GPU scaleX) */}
                             <div className="mt-1.5 h-[3.5px] w-full rounded-full bg-black/75 overflow-hidden">
                               <div
-                                className={`h-full transition-all duration-500 ease-linear ${
+                                className={`h-full w-full origin-left transition-transform duration-500 ease-linear will-change-transform ${
                                   isUrgent
-                                    ? 'bg-gradient-to-r from-[#FF3B5C] via-[#FF9EB0] to-[#FF3B5C] animate-pulse'
+                                    ? 'bg-gradient-to-r from-[#FF3B5C] via-[#FF9EB0] to-[#FF3B5C]'
                                     : 'bg-gradient-to-r from-[#2EE6B8] via-[#C2FFF0] to-[#FF3B5C]'
                                 }`}
-                                style={{width: `${energyPct}%`}}
+                                style={{transform: `scaleX(${energyPct / 100})`}}
                               />
                             </div>
                           </div>
@@ -665,6 +721,6 @@ export function GameOverlayPage({
       )}
     </div>
   );
-}
+});
 
 
