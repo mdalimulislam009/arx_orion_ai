@@ -139,6 +139,12 @@ export default function App() {
   });
 
   const [clockTick, setClockTick] = useState(() => Date.now());
+  const [winToast, setWinToast] = useState<{
+    id: string;
+    shortPeriod: string;
+    status: 'win' | 'jackpot';
+  } | null>(null);
+  const notifiedWinIssuesRef = useRef<Set<string>>(new Set());
   const inFlightRef = useRef<Record<GameMode, boolean>>({'30s': false, '1m': false});
   const syncByModeRef = useRef(syncByMode);
   syncByModeRef.current = syncByMode;
@@ -390,6 +396,34 @@ export default function App() {
     });
   }, [session, mode, activeRecords, prediction]);
 
+  // Show a compact bottom notification (e.g. "282 WIN") when a live prediction hits WIN or JACKPOT.
+  useEffect(() => {
+    if (!session) return;
+    const now = Date.now();
+    const list = liveHistoryByMode[mode];
+    const newlyWon = list.find(
+      (entry) =>
+        (entry.status === 'win' || entry.status === 'jackpot') &&
+        entry.resolvedAt !== null &&
+        now - entry.resolvedAt < 6000 &&
+        !notifiedWinIssuesRef.current.has(`${mode}:${entry.issueNumber}`),
+    );
+    if (!newlyWon) return;
+
+    notifiedWinIssuesRef.current.add(`${mode}:${newlyWon.issueNumber}`);
+    setWinToast({
+      id: `${mode}:${newlyWon.issueNumber}-${now}`,
+      shortPeriod: newlyWon.issueNumber.slice(-3),
+      status: newlyWon.status === 'jackpot' ? 'jackpot' : 'win',
+    });
+  }, [session, mode, liveHistoryByMode]);
+
+  useEffect(() => {
+    if (!winToast) return;
+    const timer = window.setTimeout(() => setWinToast(null), 4200);
+    return () => window.clearTimeout(timer);
+  }, [winToast]);
+
   // In demo simulation mode, roll forward one new draw on each period boundary.
   useEffect(() => {
     if (!session || activeSource !== 'demo') return;
@@ -541,75 +575,99 @@ export default function App() {
         </>
       )}
 
-      {/* 3 Separate Pages */}
-      <main className={isGameTab ? 'flex-1 h-screen overflow-hidden' : 'flex-1 pb-24'}>
-        {activeTab === 'predictor' && (
-          <PredictorPage
-            mode={mode}
-            records={activeRecords}
-            prediction={prediction}
-            backtest={backtest}
-            syncState={activeSync}
-            countdown={countdown}
-            periodSeconds={periodSeconds}
-            horizon={horizon}
-            onHorizonChange={setHorizon}
-            levelConfig={levelConfig}
-            onLevelConfigChange={setLevelConfig}
-            levelRows={levelRows}
-            activeLevel={safeActiveLevel}
-            onSelectActiveLevel={setActiveLevel}
-            sessionPnl={sessionPnl}
-            onRecordOutcome={handleRecordOutcome}
-            onResetSession={handleResetSession}
-            onForceSync={handleForceSync}
-            onLoadDemo={handleLoadDemo}
-            onOpenImport={() => setImportOpen(true)}
-            onGoToOverlay={() => setActiveTab('game')}
-            onGoToHistory={() => setActiveTab('history')}
-          />
-        )}
-
-        {activeTab === 'game' && (
-          <GameOverlayPage
-            mode={mode}
-            prediction={prediction}
-            countdown={countdown}
-            activeLevelRow={activeLevelRow}
-            activeLevel={safeActiveLevel}
-            maxLevels={levelConfig.maxLevels}
-            currency={levelConfig.currency}
-            gameUrl={gameUrl}
-            onGameUrlChange={setGameUrl}
-            onModeChange={setMode}
-          />
-        )}
-
-        {activeTab === 'history' && (
-          <HistoryPage
-            records={activeRecords}
-            backtest={backtest}
-            liveEntries={liveHistoryByMode[mode]}
-          />
-        )}
-      </main>
+      {/* 3 Separate Pages — Game iframe stays mounted in DOM with ZERO reload on tab switch */}
+      <GameOverlayPage
+        isActive={isGameTab}
+        mode={mode}
+        prediction={prediction}
+        countdown={countdown}
+        activeLevelRow={activeLevelRow}
+        activeLevel={safeActiveLevel}
+        maxLevels={levelConfig.maxLevels}
+        currency={levelConfig.currency}
+        gameUrl={gameUrl}
+        onGameUrlChange={setGameUrl}
+        onModeChange={setMode}
+      />
 
       {!isGameTab && (
-        <footer className="pb-24 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-[1400px] mx-auto border-t border-white/[0.08] pt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-            <span className="font-semibold text-gold-gradient amon-display">
-              ARX ORION WINGO AI
-            </span>
-            <a
-              href={OWNER_TELEGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[#2EE6B8] hover:text-white transition-colors">
-              <span>Owner: t.me/TOP_OWNER_ABIR_VAI</span>
-              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-            </a>
-          </div>
-        </footer>
+        <>
+          <main className="relative z-10 flex-1 pb-24">
+            {activeTab === 'predictor' && (
+              <PredictorPage
+                mode={mode}
+                records={activeRecords}
+                prediction={prediction}
+                backtest={backtest}
+                syncState={activeSync}
+                countdown={countdown}
+                periodSeconds={periodSeconds}
+                horizon={horizon}
+                onHorizonChange={setHorizon}
+                levelConfig={levelConfig}
+                onLevelConfigChange={setLevelConfig}
+                levelRows={levelRows}
+                activeLevel={safeActiveLevel}
+                onSelectActiveLevel={setActiveLevel}
+                sessionPnl={sessionPnl}
+                onRecordOutcome={handleRecordOutcome}
+                onResetSession={handleResetSession}
+                onForceSync={handleForceSync}
+                onLoadDemo={handleLoadDemo}
+                onOpenImport={() => setImportOpen(true)}
+                onGoToOverlay={() => setActiveTab('game')}
+                onGoToHistory={() => setActiveTab('history')}
+              />
+            )}
+
+            {activeTab === 'history' && (
+              <HistoryPage
+                records={activeRecords}
+                backtest={backtest}
+                liveEntries={liveHistoryByMode[mode]}
+              />
+            )}
+          </main>
+
+          <footer className="relative z-10 pb-24 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-[1400px] mx-auto border-t border-white/[0.08] pt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+              <span className="font-semibold text-gold-gradient amon-display">
+                ARX ORION WINGO AI
+              </span>
+              <a
+                href={OWNER_TELEGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[#2EE6B8] hover:text-white transition-colors">
+                <span>Owner: t.me/TOP_OWNER_ABIR_VAI</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+              </a>
+            </div>
+          </footer>
+        </>
+      )}
+
+      {/* Compact Bottom WIN / JACKPOT Notification (e.g. "282 WIN") */}
+      {winToast && (
+        <div
+          key={winToast.id}
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-[78px] left-1/2 z-50 pointer-events-none win-toast-pill px-4 py-1.5 rounded-full backdrop-blur-xl flex items-center gap-2 border shadow-[0_12px_30px_-8px_rgba(0,0,0,0.85)] whitespace-nowrap ${
+            winToast.status === 'jackpot'
+              ? 'bg-[#081515]/92 border-[#FF3B5C]/70'
+              : 'bg-[#071A16]/92 border-[#2EE6B8]/65'
+          }`}>
+          <span className="font-mono text-xs font-extrabold text-white tabular-nums">
+            {winToast.shortPeriod}
+          </span>
+          <span
+            className={`text-xs font-black tracking-[0.12em] uppercase ${
+              winToast.status === 'jackpot' ? 'text-gold-gradient' : 'text-[#2EE6B8]'
+            }`}>
+            {winToast.status === 'jackpot' ? 'JACKPOT' : 'WIN'}
+          </span>
+        </div>
       )}
 
       {/* Floating 3D Glass Bottom Navigation Dock (Exact 3 Separate Pages) */}
