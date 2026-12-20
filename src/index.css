@@ -1,0 +1,362 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #05090B;
+    color: #F4F9F8;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(46, 230, 184, 0.3) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(46, 230, 184, 0.3);
+    border-radius: 999px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mint + Crimson Red 3D Atmospheric Canvas */
+.arx-ambient-canvas {
+  background-color: #05090B;
+  background-image:
+    radial-gradient(ellipse 66% 48% at 12% 10%, rgba(46, 230, 184, 0.17), transparent 62%),
+    radial-gradient(ellipse 60% 52% at 90% 16%, rgba(255, 59, 92, 0.18), transparent 62%),
+    radial-gradient(ellipse 58% 46% at 50% 98%, rgba(46, 230, 184, 0.12), transparent 64%),
+    radial-gradient(ellipse 46% 38% at 22% 82%, rgba(225, 29, 72, 0.13), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Frosted 3D Glass Surfaces */
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(16, 28, 30, 0.72) 0%,
+    rgba(12, 16, 20, 0.68) 65%,
+    rgba(28, 12, 18, 0.66) 100%
+  );
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top-color: rgba(153, 255, 228, 0.28);
+  border-right-color: rgba(255, 59, 92, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(153, 255, 228, 0.15),
+    inset 0 -1px 0 rgba(255, 59, 92, 0.12),
+    0 20px 50px -18px rgba(0, 0, 0, 0.72);
+}
+
+.glass-panel-gold {
+  background: linear-gradient(
+    138deg,
+    rgba(10, 42, 36, 0.78) 0%,
+    rgba(12, 16, 22, 0.74) 50%,
+    rgba(48, 12, 22, 0.76) 100%
+  );
+  backdrop-filter: blur(26px) saturate(155%);
+  -webkit-backdrop-filter: blur(26px) saturate(155%);
+  border: 1px solid rgba(46, 230, 184, 0.32);
+  border-top-color: rgba(153, 255, 228, 0.56);
+  border-right-color: rgba(255, 59, 92, 0.42);
+  border-bottom-color: rgba(255, 59, 92, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(153, 255, 228, 0.28),
+    inset 0 -1px 0 rgba(255, 59, 92, 0.22),
+    0 26px 65px -20px rgba(0, 0, 0, 0.8),
+    -12px -12px 38px -18px rgba(46, 230, 184, 0.2),
+    14px 14px 38px -18px rgba(255, 59, 92, 0.22);
+}
+
+.glass-sub {
+  background: linear-gradient(
+    155deg,
+    rgba(46, 230, 184, 0.06) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 59, 92, 0.05) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top-color: rgba(153, 255, 228, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-dock {
+  background: linear-gradient(
+    135deg,
+    rgba(10, 28, 26, 0.88) 0%,
+    rgba(12, 16, 22, 0.92) 50%,
+    rgba(36, 12, 20, 0.9) 100%
+  );
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid rgba(46, 230, 184, 0.25);
+  border-top-color: rgba(153, 255, 228, 0.42);
+  border-right-color: rgba(255, 59, 92, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(153, 255, 228, 0.22),
+    0 22px 54px -10px rgba(0, 0, 0, 0.88),
+    -8px 0 32px -12px rgba(46, 230, 184, 0.22),
+    8px 0 32px -12px rgba(255, 59, 92, 0.22);
+}
+
+.glass-lift {
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-lift:hover {
+  transform: translateY(-2px);
+}
+
+/* Glossy 3D Spherical WinGo Number Orbs (fallback if PNG unavailable) */
+.orb-3d {
+  position: relative;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  user-select: none;
+}
+
+.orb-3d::before {
+  content: "";
+  position: absolute;
+  top: 9%;
+  left: 17%;
+  width: 48%;
+  height: 30%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.08) 100%);
+  transform: rotate(-16deg);
+  pointer-events: none;
+}
+
+.orb-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.orb-green {
+  background: radial-gradient(circle at 32% 28%, #99ffe4 0%, #2ee6b8 38%, #047857 78%, #064e3b 100%);
+  box-shadow: 0 10px 24px -6px rgba(46, 230, 184, 0.55), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.orb-red {
+  background: radial-gradient(circle at 32% 28%, #ffb3c1 0%, #ff3b5c 38%, #be123c 78%, #6b0820 100%);
+  box-shadow: 0 10px 24px -6px rgba(255, 59, 92, 0.58), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.orb-green-violet {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.32) 0%, transparent 45%),
+    linear-gradient(135deg, #2ee6b8 0%, #059669 48%, #7c3aed 52%, #5b21b6 100%);
+  box-shadow: 0 10px 24px -6px rgba(46, 230, 184, 0.5), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.orb-red-violet {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.32) 0%, transparent 45%),
+    linear-gradient(135deg, #ff3b5c 0%, #dc2626 48%, #7c3aed 52%, #5b21b6 100%);
+  box-shadow: 0 10px 24px -6px rgba(255, 59, 92, 0.55), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.orb-gold {
+  background: linear-gradient(135deg, #2ee6b8 0%, #0d9488 48%, #ff3b5c 52%, #be123c 100%);
+  box-shadow: 0 10px 26px -6px rgba(46, 230, 184, 0.48), 0 4px 12px rgba(255, 59, 92, 0.38);
+}
+
+/* Signature Mint-to-Crimson Brand & Display Gradient */
+.text-gold-gradient {
+  background: linear-gradient(125deg, #99ffe4 0%, #2ee6b8 46%, #ff5c77 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-mint-gradient {
+  background: linear-gradient(135deg, #c2fff0 0%, #2ee6b8 55%, #00b894 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-red-gradient {
+  background: linear-gradient(135deg, #ffccd5 0%, #ff3b5c 58%, #e11d48 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-mint-red {
+  background: linear-gradient(120deg, #2ee6b8 0%, #10b981 48%, #ff3b5c 100%);
+  color: #05110f;
+  font-weight: 700;
+  box-shadow:
+    -6px 8px 26px -10px rgba(46, 230, 184, 0.65),
+    6px 8px 26px -10px rgba(255, 59, 92, 0.6);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease;
+}
+
+.btn-mint-red:hover {
+  filter: brightness(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes subtleShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.animate-shake {
+  animation: subtleShake 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.amon-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Luxury 3D Glass Hero Depth & Specular Bevel */
+.glass-hero-vault {
+  position: relative;
+  background: linear-gradient(
+    140deg,
+    rgba(8, 36, 31, 0.84) 0%,
+    rgba(9, 13, 18, 0.88) 52%,
+    rgba(42, 10, 19, 0.84) 100%
+  );
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(46, 230, 184, 0.34);
+  border-top-color: rgba(194, 255, 240, 0.58);
+  border-right-color: rgba(255, 59, 92, 0.44);
+  border-bottom-color: rgba(255, 59, 92, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(194, 255, 240, 0.28),
+    inset 0 -1px 0 rgba(255, 59, 92, 0.22),
+    0 30px 75px -24px rgba(0, 0, 0, 0.88),
+    -16px -14px 48px -24px rgba(46, 230, 184, 0.26),
+    18px 16px 48px -24px rgba(255, 59, 92, 0.28);
+}
+
+.signal-glow-mint {
+  filter: drop-shadow(0 6px 26px rgba(46, 230, 184, 0.34));
+}
+
+.signal-glow-red {
+  filter: drop-shadow(0 6px 26px rgba(255, 59, 92, 0.36));
+}
+
+.ball-pedestal-mint {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(46, 230, 184, 0.26) 0%,
+    rgba(46, 230, 184, 0.06) 52%,
+    transparent 74%
+  );
+  box-shadow: inset 0 0 0 1px rgba(46, 230, 184, 0.24);
+}
+
+.ball-pedestal-red {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 59, 92, 0.26) 0%,
+    rgba(255, 59, 92, 0.06) 52%,
+    transparent 74%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 59, 92, 0.24);
+}
+
+.row-waiting-surface {
+  background: linear-gradient(
+    90deg,
+    rgba(46, 230, 184, 0.07) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 59, 92, 0.04) 100%
+  );
+}
+
+.row-jackpot-surface {
+  background: linear-gradient(
+    90deg,
+    rgba(46, 230, 184, 0.11) 0%,
+    rgba(12, 18, 22, 0.35) 52%,
+    rgba(255, 59, 92, 0.12) 100%
+  );
+}
+
+.row-jackpot-surface:hover {
+  background: linear-gradient(
+    90deg,
+    rgba(46, 230, 184, 0.16) 0%,
+    rgba(18, 24, 30, 0.45) 52%,
+    rgba(255, 59, 92, 0.16) 100%
+  );
+}
+
+.orb-match-ring {
+  border-radius: 9999px;
+  padding: 2px;
+  background: linear-gradient(135deg, #2ee6b8 0%, #ffffff 50%, #ff3b5c 100%);
+  box-shadow: 0 0 16px -2px rgba(46, 230, 184, 0.55);
+}
+
+.orb-latest-ring {
+  border-radius: 9999px;
+  padding: 2px;
+  background: linear-gradient(135deg, #99ffe4 0%, #2ee6b8 50%, #ff5c77 100%);
+}
+

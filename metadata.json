@@ -1,0 +1,6 @@
+{
+  "name": "Aureus WinGo Predictor",
+  "description": "Live WinGo 30S and 1M prediction dashboard with 1000-draw pattern analysis, floating game iframe overlay, and 2x profit level planner.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
